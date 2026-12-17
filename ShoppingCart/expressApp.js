@@ -12,7 +12,12 @@ let cart = [
 
 // GET - All products
 app.get('/cart', (req, res) => {
-    res.json(cart);
+    const updatedCart = cart.map(product => ({
+        ...product,
+        totalPrice: product.price * product.quantity
+    }));
+
+    res.json(updatedCart);
 });
 
 // GET - Product by ID
@@ -23,7 +28,10 @@ app.get('/cart/:id', (req, res) => {
         return res.status(404).json({ message: "Product not found" });
     }
 
-    res.json(product);
+    res.json({
+        ...product,
+        totalPrice: product.price * product.quantity
+    });
 });
 
 // POST - Add product
@@ -39,7 +47,8 @@ app.post('/cart', (req, res) => {
 
     res.status(201).json({
         message: "Product added successfully",
-        product
+        product,
+        totalPrice: price * quantity
     });
 });
 
@@ -52,7 +61,12 @@ app.put('/cart/:id', (req, res) => {
     }
 
     Object.assign(product, req.body);
-    res.json({ message: "Product updated successfully", product });
+
+    res.json({
+        message: "Product updated successfully",
+        product,
+        totalPrice: product.price * product.quantity
+    });
 });
 
 // DELETE - Remove product
